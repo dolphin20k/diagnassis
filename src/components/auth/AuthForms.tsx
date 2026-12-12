@@ -59,7 +59,13 @@ export function LoginForm() {
   const next = safeNext(useSearchParams().get("next"));
   const urlErr = useSearchParams().get("error");
   const [f, setF] = useState({ email: "", password: "" });
-  const [errors, setErrors] = useState<Errors>(urlErr ? { form: "We could not complete that sign-in. Please try again." } : {});
+  const [errors, setErrors] = useState<Errors>(
+    urlErr === "link_other_browser"
+      ? { form: "Your email is confirmed. That link was opened in a different browser, so please log in here." }
+      : urlErr
+        ? { form: "We could not complete that sign-in. Please try again." }
+        : {},
+  );
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
