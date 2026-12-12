@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // @react-pdf/renderer ships its own font/layout engine and must not be bundled for the server.
   serverExternalPackages: ["@react-pdf/renderer"],
+  // pdfkit (used by @react-pdf/renderer) loads its built-in fonts through package "imports" (`#standard-fonts/...`),
+  // which Next's file tracing does not follow. Without this the Netlify function is deployed without them and every
+  // request crashes with "Cannot find module .../pdfkit/js/standard-fonts/Helvetica.cjs" (unhandled rejection).
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modules/pdfkit/js/data/**/*"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
