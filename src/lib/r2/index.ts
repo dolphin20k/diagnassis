@@ -67,7 +67,10 @@ export async function reportExists(key: string): Promise<boolean> {
   try {
     const head = await c.s3.send(new HeadObjectCommand({ Bucket: c.env.bucket, Key: key }));
     return head.Metadata?.layout === String(REPORT_LAYOUT_VERSION);
-  } catch {
+  } catch (err) {
+    // 404 just means "not generated yet"; anything else (bad credentials, wrong bucket/endpoint) must be visible in logs.
+    const status = (err as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+    if (status !== 404) console.error("[r2] HeadObject failed:", status ?? "", (err as Error)?.name, (err as Error)?.message);
     return false;
   }
 }

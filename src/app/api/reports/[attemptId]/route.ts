@@ -63,7 +63,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ attempt
       declining: attempt.declining_skills,
       trendsUpdatedAt: attempt.trends_updated_at,
     });
-  } catch {
+  } catch (err) {
+    console.error("[reports] PDF render failed:", err);
     return json({ error: "report_failed", message: "We could not generate your report. Please try again." }, 500);
   }
 
@@ -82,7 +83,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ attempt
         : await admin.from("reports").insert({ attempt_id: attemptId, user_id: ctx.user.id, storage_key: key, size_bytes: pdf.byteLength });
       if (error) throw new Error("report_metadata_failed");
       return NextResponse.redirect(await signedReportUrl(key, filename), { status: 302, headers: { "Cache-Control": "no-store" } });
-    } catch {
+    } catch (err) {
+      console.error("[reports] storing in R2 failed, serving the PDF directly:", (err as Error)?.name, (err as Error)?.message);
       // Never leave an untracked personal-data object in R2; then fall through to a direct download so the student is not blocked.
       if (stored) await deleteReports([key]).catch(() => undefined);
     }
